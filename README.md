@@ -36,7 +36,7 @@ render.yaml          Render Blueprint
 | `IG_URL` | 建議 | 「作品」回覆下方的「前往 IG」按鈕連結 沒填就不顯示按鈕（網址只在按鈕裡 不會出現在文字） |
 | `PARKING_INFO` | 建議 | 停車資訊一句話 沒填時回「我再跟你確認 確認好會親自回你」 |
 | `AI_TIMEOUT_MS` | 否 | AI 逾時 預設 7500 |
-| `AI_REASONING_EFFORT` | 否 | 模型支援時可設 `low` 讓回覆更快 |
+| `AI_REASONING_EFFORT` | 否 | xAI 預設 `low`（grok-4.7 不設時會先推理 常超過 7.5 秒而改回固定訊息）其他 AI 服務預設不送 設成空字串就不送 |
 | `RATE_LIMIT_PER_MIN` / `AI_PER_HOUR_PER_USER` / `AI_DAILY_CAP` | 否 | 每人每分鐘 8 則／每人每小時 30 次 AI／全站每日 800 次 AI（防帳單暴衝） |
 | `DEBUG_LOG` | 否 | 設 `1` 才會在日誌印出客人訊息內容 預設只印長度 |
 | `PORT` | 否 | Render 自動提供 本機預設 3000 |
