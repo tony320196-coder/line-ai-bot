@@ -5,12 +5,17 @@ const { loadKnowledge } = require("./knowledge");
 const { verifySignature, makeClient } = require("./line");
 const { State } = require("./state");
 const { handleEvent } = require("./handler");
+const { PriceListStore } = require("./pricelist");
+const fs = require("fs");
+const path = require("path");
+const PRICE_IMG = path.join(__dirname, "..", "public", "price-list.jpg");
 
 function createApp(cfg = loadConfig(), deps = {}) {
   const knowledge = deps.knowledge || loadKnowledge();
   const state = deps.state || new State(cfg);
   const line = deps.line || makeClient(cfg);
-  const ctx = { cfg, knowledge, state, line, aiChat: deps.aiChat, now: deps.now };
+  const priceList = deps.priceList || new PriceListStore(cfg.priceListStateFile);
+  const ctx = { cfg, knowledge, state, line, priceList, aiChat: deps.aiChat, now: deps.now };
   const pending = new Set();
   const results = [];   // 測試用：最近處理結果
 
@@ -19,6 +24,15 @@ function createApp(cfg = loadConfig(), deps = {}) {
     if (req.method === "GET" && (url === "/health" || url === "/")) {
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ ok: true, service: "line-ai-bot", ai: !!cfg.ai.apiKey, line: !!(cfg.lineSecret && cfg.lineToken) }));
+    }
+    if ((req.method === "GET" || req.method === "HEAD") && url === "/price-list.jpg") {
+      fs.stat(PRICE_IMG, (err, st) => {
+        if (err) { res.writeHead(404).end("not found"); return; }
+        res.writeHead(200, { "content-type": "image/jpeg", "content-length": st.size, "cache-control": "public, max-age=3600" });
+        if (req.method === "HEAD") return res.end();
+        fs.createReadStream(PRICE_IMG).pipe(res);
+      });
+      return;
     }
     if (req.method === "POST" && url === "/webhook") {
       const chunks = []; let size = 0, aborted = false;

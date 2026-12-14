@@ -126,7 +126,7 @@ async function pass(label, cfgAI, line, aiUrlOverride) {
     await post(app, base, [event("Ukw" + kw, { type: "text", id: "m", text: kw })]);
     const route = app.results[app.results.length - 1].route;
     console.log("  關鍵字「" + kw + "」→ " + route + "｜" + show(describe(lineLog[lineLog.length - 1].messages)).slice(0, 110).replace(/\n/g, " / "));
-    if (!route.startsWith("keyword:")) ok("關鍵字 " + kw + " 走固定回覆", false);
+    if (!route.startsWith("keyword:") && !route.startsWith("price-list")) ok("關鍵字 " + kw + " 走固定回覆", false);
   }
   ok("以上 " + kws.length + " 個關鍵字完全沒呼叫 AI", aiSeen.length === aiCalls0, "AI 呼叫數 " + aiSeen.length);
   const fx = lineLog.filter((l) => l.messages.some((m) => m.type === "flex"));

@@ -22,6 +22,8 @@ function loadConfig(env = process.env, overrides = {}) {
     aiDailyCap: int(env.AI_DAILY_CAP, 800),
     memoryTurns: int(env.MEMORY_TURNS, 6),
     debug: env.DEBUG_LOG === "1",
+    publicBaseUrl: (env.PUBLIC_BASE_URL || "https://line-ai-bot-tony.onrender.com").replace(/\/+$/, ""),
+    priceListStateFile: env.PRICE_LIST_STATE_FILE !== undefined ? env.PRICE_LIST_STATE_FILE : require("path").join(__dirname, "..", "data", "price-list-sent.json"),
   };
   return Object.assign(cfg, overrides);
 }

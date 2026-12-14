@@ -9,7 +9,7 @@ class State {
   }
   user(id) {
     let u = this.users.get(id);
-    if (!u) { u = { turns: [], hits: [], aiHits: [], lastMedia: 0, notice: 0, lastSeen: 0 }; this.users.set(id, u); }
+    if (!u) { u = { turns: [], hits: [], aiHits: [], lastMedia: 0, notice: 0, lastSeen: 0, photoAsked: false, photoAskedAtTurn: 0, botTurns: 0, sentPhoto: false }; this.users.set(id, u); }
     u.lastSeen = this.clock();
     if (this.users.size > 5000) this.evict();
     return u;
@@ -57,6 +57,21 @@ class State {
     u.turns.push({ role: "user", content: userText }, { role: "assistant", content: botText });
     const max = this.cfg.memoryTurns * 2;
     if (u.turns.length > max) u.turns.splice(0, u.turns.length - max);
+  }
+  // 對話狀態：上一則機器人回覆、是否已要過照片
+  lastBotText(id) {
+    const t = this.user(id).turns.filter((x) => x.role === "assistant");
+    return t.length ? t[t.length - 1].content : "";
+  }
+  convInfo(id) {
+    const u = this.user(id);
+    return { photoAsked: u.photoAsked, sentPhoto: u.sentPhoto, botTurns: u.botTurns, sincePhotoAsk: u.photoAsked ? u.botTurns - u.photoAskedAtTurn : 0 };
+  }
+  noteBotReply(id, askedPhotos, sentPhoto) {
+    const u = this.user(id);
+    u.botTurns++;
+    if (askedPhotos && !u.photoAsked) { u.photoAsked = true; u.photoAskedAtTurn = u.botTurns; }
+    if (sentPhoto) u.sentPhoto = true;
   }
 }
 module.exports = { State };
