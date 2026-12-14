@@ -32,11 +32,11 @@ render.yaml          Render Blueprint
 | `LINE_CHANNEL_ACCESS_TOKEN` | 是 | LINE Developers → Messaging API → Channel access token（long-lived） |
 | `AI_API_KEY` | 是 | AI 服務的 API key |
 | `AI_BASE_URL` | 否 | 預設 `https://api.x.ai/v1`（xAI） 用 OpenAI 就填 `https://api.openai.com/v1` |
-| `AI_MODEL` | 否 | 預設 `grok-4.7` 用 OpenAI 就改成你有權限的模型名稱 |
+| `AI_MODEL` | 否 | 預設 `grok-4.20-0309-non-reasoning`（快速版 約 1 秒回覆）替代方案：`grok-4.7` 搭配 `AI_REASONING_EFFORT=low`（品質略好 但約 2–6 秒 偶而超過 7.5 秒）用 OpenAI 就改成你有權限的模型名稱 |
 | `IG_URL` | 建議 | 「作品」回覆下方的「前往 IG」按鈕連結 沒填就不顯示按鈕（網址只在按鈕裡 不會出現在文字） |
 | `PARKING_INFO` | 建議 | 停車資訊一句話 沒填時回「我再跟你確認 確認好會親自回你」 |
 | `AI_TIMEOUT_MS` | 否 | AI 逾時 預設 7500 |
-| `AI_REASONING_EFFORT` | 否 | xAI 預設 `low`（grok-4.7 不設時會先推理 常超過 7.5 秒而改回固定訊息）其他 AI 服務預設不送 設成空字串就不送 |
+| `AI_REASONING_EFFORT` | 否 | xAI 的推理模型（如 grok-4.7）預設 `low` 預設的 non-reasoning 模型與其他 AI 服務預設不送（送了會 400）設成空字串就不送 |
 | `RATE_LIMIT_PER_MIN` / `AI_PER_HOUR_PER_USER` / `AI_DAILY_CAP` | 否 | 每人每分鐘 8 則／每人每小時 30 次 AI／全站每日 800 次 AI（防帳單暴衝） |
 | `DEBUG_LOG` | 否 | 設 `1` 才會在日誌印出客人訊息內容 預設只印長度 |
 | `PORT` | 否 | Render 自動提供 本機預設 3000 |

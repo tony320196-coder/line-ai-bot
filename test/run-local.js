@@ -113,7 +113,7 @@ async function pass(label, cfgAI, line, aiUrlOverride) {
 (async () => {
   const line = await startMockLine(), ai = await startMockAI();
   const results = [];
-  let { app, base } = await pass("mock AI（模擬模型輸出 含故意違規內容以驗證後處理）", { key: "mock-key", base: ai.url, model: "grok-4.7" }, line);
+  let { app, base } = await pass("mock AI（模擬模型輸出 含故意違規內容以驗證後處理）", { key: "mock-key", base: ai.url, model: "mock-model" }, line);
 
   console.log("\n================ 其他行為檢查 ================");
   const ok = (name, cond, extra = "") => { results.push(cond); console.log((cond ? "PASS " : "FAIL ") + name + (extra ? "｜" + extra : "")); };
@@ -165,12 +165,12 @@ async function pass(label, cfgAI, line, aiUrlOverride) {
   await post(app, base, [event("Uslow", { type: "text", id: "m", text: "隨便問第二個問題" })]);
   ok("AI 逾時 → 固定訊息（上限 7.5 秒）", app.results.slice(-1)[0].route === "ai-failed" && Date.now() - t0 < 2500, "耗時 " + (Date.now() - t0) + "ms（測試把逾時縮成 0.8s）");
   aiMode = "ok";
-  ok("Authorization/模型參數有送出", aiSeen[0].auth === "Bearer mock-key" && aiSeen[0].model === "grok-4.7");
+  ok("Authorization/模型參數有送出", aiSeen[0].auth === "Bearer mock-key" && aiSeen[0].model === "mock-model");
   app.server.close();
 
   // ---- 真實 AI（若有 AI_API_KEY）----
   if (process.env.AI_API_KEY) {
-    const base0 = process.env.AI_BASE_URL || "https://api.x.ai/v1", model = process.env.AI_MODEL || "grok-4.7";
+    const base0 = process.env.AI_BASE_URL || "https://api.x.ai/v1", model = process.env.AI_MODEL || "grok-4.20-0309-non-reasoning";
     const t = Date.now();
     await pass("真實 AI（" + base0 + " / " + model + (process.env.AI_REASONING_EFFORT ? " / reasoning_effort=" + process.env.AI_REASONING_EFFORT : "") + "）", { key: process.env.AI_API_KEY, base: base0, model, timeout: process.env.AI_TIMEOUT_MS || "7500" }, line);
     console.log("\n真實 AI 全程耗時 " + (Date.now() - t) + "ms");

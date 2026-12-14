@@ -24,5 +24,5 @@ services:
       - key: AI_BASE_URL
         value: https://api.x.ai/v1
       - key: AI_MODEL
-        value: grok-4.7
+        value: grok-4.20-0309-non-reasoning
       # 選填（到 Dashboard > Environment 再加）：IG_URL、PARKING_INFO、AI_TIMEOUT_MS、RATE_LIMIT_PER_MIN、AI_DAILY_CAP、DEBUG_LOG
