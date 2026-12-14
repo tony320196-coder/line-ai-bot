@@ -1,0 +1,28 @@
+# Render Blueprint：LINE AI 回覆機器人（Web Service）
+# 方案說明：
+#  - starter（約 US$7/月）：不休眠，客人傳訊息可即時回覆，正式使用請用這個。
+#  - free：閒置 15 分鐘會休眠，下次請求要等 30 秒以上冷啟動，可能錯過回覆時效，只適合測試。
+services:
+  - type: web
+    name: line-ai-bot
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: echo "no build step - zero dependencies"
+    startCommand: node src/server.js
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: LINE_CHANNEL_SECRET
+        sync: false
+      - key: LINE_CHANNEL_ACCESS_TOKEN
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_BASE_URL
+        value: https://api.x.ai/v1
+      - key: AI_MODEL
+        value: grok-4.7
+      # 選填（到 Dashboard > Environment 再加）：IG_URL、PARKING_INFO、AI_TIMEOUT_MS、RATE_LIMIT_PER_MIN、AI_DAILY_CAP、DEBUG_LOG

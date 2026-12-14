@@ -1,0 +1,28 @@
+"use strict";
+const int = (v, d) => (v !== undefined && v !== "" && !Number.isNaN(+v) ? +v : d);
+
+function loadConfig(env = process.env, overrides = {}) {
+  const cfg = {
+    port: int(env.PORT, 3000),
+    lineSecret: env.LINE_CHANNEL_SECRET || "",
+    lineToken: env.LINE_CHANNEL_ACCESS_TOKEN || "",
+    lineApiBase: (env.LINE_API_BASE || "https://api.line.me").replace(/\/+$/, ""),
+    ai: {
+      apiKey: env.AI_API_KEY || "",
+      baseUrl: (env.AI_BASE_URL || "https://api.x.ai/v1").replace(/\/+$/, ""),
+      model: env.AI_MODEL || "grok-4.7",
+      timeoutMs: int(env.AI_TIMEOUT_MS, 7500),   // AI 呼叫上限（約 8 秒內一定回覆）
+      maxTokens: int(env.AI_MAX_TOKENS, 350),
+      reasoningEffort: env.AI_REASONING_EFFORT || "", // 選填：模型支援時可設 low 以加快
+    },
+    igUrl: env.IG_URL || "",
+    parking: env.PARKING_INFO || "",
+    rateLimitPerMin: int(env.RATE_LIMIT_PER_MIN, 8),
+    aiPerHourPerUser: int(env.AI_PER_HOUR_PER_USER, 30),
+    aiDailyCap: int(env.AI_DAILY_CAP, 800),
+    memoryTurns: int(env.MEMORY_TURNS, 6),
+    debug: env.DEBUG_LOG === "1",
+  };
+  return Object.assign(cfg, overrides);
+}
+module.exports = { loadConfig };
