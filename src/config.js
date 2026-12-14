@@ -13,7 +13,7 @@ function loadConfig(env = process.env, overrides = {}) {
       model: env.AI_MODEL || "grok-4.7",
       timeoutMs: int(env.AI_TIMEOUT_MS, 7500),   // AI 呼叫上限（約 8 秒內一定回覆）
       maxTokens: int(env.AI_MAX_TOKENS, 350),
-      reasoningEffort: env.AI_REASONING_EFFORT || "", // 選填：模型支援時可設 low 以加快
+      reasoningEffort: env.AI_REASONING_EFFORT !== undefined ? env.AI_REASONING_EFFORT : (/(^|\/\/)api\.x\.ai(\/|$)/.test(env.AI_BASE_URL || "https://api.x.ai/v1") ? "low" : ""), // xAI 預設 low（grok-4.7 不設時會推理很久 常超過 7.5 秒）其他服務預設不送 // 選填：模型支援時可設 low 以加快
     },
     igUrl: env.IG_URL || "",
     parking: env.PARKING_INFO || "",

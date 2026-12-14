@@ -94,17 +94,17 @@ function describe(m) { return m.map((x) => x.type === "text" ? x.text : "[" + x.
 
 async function pass(label, cfgAI, line, aiUrlOverride) {
   console.log("\n================ " + label + " ================");
-  const cfg = loadConfig({ LINE_CHANNEL_SECRET: SECRET, LINE_CHANNEL_ACCESS_TOKEN: TOKEN, LINE_API_BASE: line.url, AI_API_KEY: cfgAI.key, AI_BASE_URL: cfgAI.base, AI_MODEL: cfgAI.model, AI_TIMEOUT_MS: cfgAI.timeout || "7500", IG_URL: "https://example.com/ig-placeholder" });
+  const cfg = loadConfig({ ...process.env, LINE_CHANNEL_SECRET: SECRET, LINE_CHANNEL_ACCESS_TOKEN: TOKEN, LINE_API_BASE: line.url, AI_API_KEY: cfgAI.key, AI_BASE_URL: cfgAI.base, AI_MODEL: cfgAI.model, AI_TIMEOUT_MS: cfgAI.timeout || "7500", ...(label.startsWith("mock") ? { AI_REASONING_EFFORT: "" } : {}), IG_URL: "https://example.com/ig-placeholder" });
   const app = createApp(cfg, { now: MON });
   await new Promise((r) => app.server.listen(0, "127.0.0.1", r));
   const base = "http://127.0.0.1:" + app.server.address().port;
 
   for (const [name, q] of QUESTIONS) {
-    const n0 = lineLog.length, a0 = app.results.length;
+    const n0 = lineLog.length, a0 = app.results.length, q0 = Date.now();
     await post(app, base, [event("U" + ++uid, { type: "text", id: "m", text: q })]);
     const r = app.results[app.results.length - 1], out = lastReply();
-    console.log("\n■ " + name + "｜客人：" + q + "\n  route=" + r.route + (r.flags && r.flags.length ? "  後處理=" + r.flags.join(",") : ""));
-    if (r.raw && label.startsWith("mock")) console.log("  模型原文：\n      " + show(r.raw));
+    console.log("\n■ " + name + "｜客人：" + q + "\n  route=" + r.route + "  耗時=" + (Date.now() - q0) + "ms" + (r.flags && r.flags.length ? "  後處理=" + r.flags.join(",") : ""));
+    if (r.raw) console.log("  模型原文：\n      " + show(r.raw));
     console.log("  實際回覆：\n      " + show(describe(lineLog.length > n0 ? out.messages : [{ type: "text", text: "(沒有回覆)" }])));
   }
   return { app, base };
@@ -172,7 +172,7 @@ async function pass(label, cfgAI, line, aiUrlOverride) {
   if (process.env.AI_API_KEY) {
     const base0 = process.env.AI_BASE_URL || "https://api.x.ai/v1", model = process.env.AI_MODEL || "grok-4.7";
     const t = Date.now();
-    await pass("真實 AI（" + base0 + " / " + model + "）", { key: process.env.AI_API_KEY, base: base0, model, timeout: process.env.AI_TIMEOUT_MS || "7500" }, line);
+    await pass("真實 AI（" + base0 + " / " + model + (process.env.AI_REASONING_EFFORT ? " / reasoning_effort=" + process.env.AI_REASONING_EFFORT : "") + "）", { key: process.env.AI_API_KEY, base: base0, model, timeout: process.env.AI_TIMEOUT_MS || "7500" }, line);
     console.log("\n真實 AI 全程耗時 " + (Date.now() - t) + "ms");
   } else console.log("\n（環境變數沒有 AI_API_KEY → 略過真實 AI 測試）");
 
